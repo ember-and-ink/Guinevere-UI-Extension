@@ -151,10 +151,9 @@ function injectAvatarVars() {
 export async function execute() {
     document.body.classList.add('ripplestyle');
 
-    // SillyTavern applies the saved pins after extensions load, so wait for
-    // APP_READY. It fires right away if the app is already up.
-    const { eventSource, eventTypes } = SillyTavern.getContext();
-    eventSource.on(eventTypes.APP_READY, suspendPins);
+    // Guinevere runs this at APP_READY or later, when SillyTavern has already
+    // applied the saved pins. An APP_READY listener added here would never fire.
+    suspendPins();
 
     injectAvatarVars();
 
@@ -192,8 +191,6 @@ export async function execute() {
 export function disable() {
     document.body.classList.remove('ripplestyle');
 
-    const { eventSource, eventTypes } = SillyTavern.getContext();
-    eventSource.removeListener(eventTypes.APP_READY, suspendPins);
     restorePins();
 
     if (avatarObserver) {
