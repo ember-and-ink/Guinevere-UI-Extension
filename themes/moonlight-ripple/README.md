@@ -6,7 +6,7 @@ A lightweight SillyTavern theme inspired by the Ripple chat style from [Moonlit 
 
 - Applies the **Ripple** chat layout — tall portrait-ratio avatar on the left of each message bubble with a soft gradient fade, and a divider under the character name
 - Compact top navigation bar
-- Full-width character/settings panels
+- Full-width character/settings panels (panel pins are ignored while the theme is on, since a pinned panel would cover the others)
 - Larger portrait-ratio (2:3) character thumbnails in the character selector
 - Character avatar shadows on recent chat entries on the welcome screen
 - Expanded chat area height in Visual Novel (waifu) mode
