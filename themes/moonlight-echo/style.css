@@ -100,6 +100,13 @@
     max-height: calc(100dvh - var(--topBarBlockSize)) !important;
 }
 
+/* Pins are suspended in code.js: a pinned full-width panel would hide the others */
+#rm_button_panel_pin_div,
+#lm_button_panel_pin_div,
+#WI_panel_pin_div {
+    display: none;
+}
+
 .drawer-content {
     padding: 1em;
     overflow-y: scroll;

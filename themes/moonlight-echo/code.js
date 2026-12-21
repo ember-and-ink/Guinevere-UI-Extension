@@ -12,6 +12,36 @@ let avatarObserver = null;
 let recentChatObserver = null;
 let welcomePanelWatcher = null;
 
+/**
+ * This theme makes the side panels full width, so a panel that is pinned open
+ * covers whichever panel is opened next. SillyTavern ignores pins on mobile for
+ * the same reason, but iPads identify as a Mac and still get them. The pins are
+ * suspended while the theme is active; the saved setting is left alone.
+ */
+const PINNABLE_PANELS = [
+    { pin: 'rm_button_panel_pin', panel: 'right-nav-panel', icon: 'rightNavDrawerIcon' },
+    { pin: 'lm_button_panel_pin', panel: 'left-nav-panel', icon: 'leftNavDrawerIcon' },
+    { pin: 'WI_panel_pin', panel: 'WorldInfo', icon: 'WIDrawerIcon' },
+];
+let suspendedPins = [];
+
+function setPinned({ pin, panel, icon }, pinned) {
+    const checkbox = document.getElementById(pin);
+    if (checkbox) checkbox.checked = pinned;
+    document.getElementById(panel)?.classList.toggle('pinnedOpen', pinned);
+    document.getElementById(icon)?.classList.toggle('drawerPinnedOpen', pinned);
+}
+
+function suspendPins() {
+    suspendedPins = PINNABLE_PANELS.filter(({ pin }) => document.getElementById(pin)?.checked);
+    suspendedPins.forEach((entry) => setPinned(entry, false));
+}
+
+function restorePins() {
+    suspendedPins.forEach((entry) => setPinned(entry, true));
+    suspendedPins = [];
+}
+
 function stripOrigin(url) {
     if (!url) return '';
     return url.startsWith(window.location.origin)
@@ -121,6 +151,11 @@ function injectAvatarVars() {
 export async function execute() {
     document.body.classList.add('echostyle');
 
+    // SillyTavern applies the saved pins after extensions load, so wait for
+    // APP_READY. It fires right away if the app is already up.
+    const { eventSource, eventTypes } = SillyTavern.getContext();
+    eventSource.on(eventTypes.APP_READY, suspendPins);
+
     injectAvatarVars();
 
     const chatContainer = document.getElementById('chat');
@@ -156,6 +191,10 @@ export async function execute() {
 
 export function disable() {
     document.body.classList.remove('echostyle');
+
+    const { eventSource, eventTypes } = SillyTavern.getContext();
+    eventSource.removeListener(eventTypes.APP_READY, suspendPins);
+    restorePins();
 
     if (avatarObserver) {
         avatarObserver.disconnect();
